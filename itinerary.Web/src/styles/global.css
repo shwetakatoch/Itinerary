@@ -1,0 +1,46 @@
+:root {
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  color-scheme: light dark;
+}
+
+body {
+  margin: 0;
+}
+
+.app-header {
+  padding: 1rem;
+  border-bottom: 1px solid #8884;
+}
+
+.app-main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.trip-form {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.trip-form label {
+  display: grid;
+}
+
+.trip-list {
+  padding: 0;
+  list-style: none;
+}
+
+.trip-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #8884;
+}
+
+.error {
+  color: #d33;
+}

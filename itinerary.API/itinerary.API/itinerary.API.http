@@ -1,6 +1,21 @@
-@itinerary.API_HostAddress = http://localhost:5112
+@host = http://localhost:5112
 
-GET {{itinerary.API_HostAddress}}/weatherforecast/
-Accept: application/json
+### Health
+GET {{host}}/health
 
-###
+### List trips
+GET {{host}}/api/trips
+
+### Create a trip
+POST {{host}}/api/trips
+Content-Type: application/json
+
+{
+  "title": "Spring break",
+  "destination": "Kyoto",
+  "startDate": "2027-04-02",
+  "endDate": "2027-04-09"
+}
+
+### OpenAPI document
+GET {{host}}/openapi/v1.json

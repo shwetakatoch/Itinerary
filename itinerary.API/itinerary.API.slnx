@@ -1,3 +1,10 @@
 <Solution>
-  <Project Path="itinerary.API/itinerary.API.csproj" />
+  <Folder Name="/tests/">
+    <Project Path="tests/itinerary.IntegrationTests/itinerary.IntegrationTests.csproj" />
+    <Project Path="tests/itinerary.UnitTests/itinerary.UnitTests.csproj" />
+  </Folder>
+  <Project Path="itinerary.API/itinerary.API.csproj" DefaultStartup="true" />
+  <Project Path="itinerary.Application/itinerary.Application.csproj" />
+  <Project Path="itinerary.Domain/itinerary.Domain.csproj" />
+  <Project Path="itinerary.Infrastructure/itinerary.Infrastructure.csproj" />
 </Solution>

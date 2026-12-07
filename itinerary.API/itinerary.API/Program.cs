@@ -1,23 +1,36 @@
+using itinerary.API.ErrorHandling;
+using itinerary.Application;
+using itinerary.Infrastructure;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+builder.Services.AddApplication();
+builder.Services.AddInfrastructure();
 
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<ValidationExceptionHandler>();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+
 if (app.Environment.IsDevelopment())
 {
 	app.MapOpenApi();
+	app.UseSwaggerUI(options => options.SwaggerEndpoint("/openapi/v1.json", "Itinerary API v1"));
 }
-
-app.UseHttpsRedirection();
+else
+{
+	// In development the Vite proxy calls the API over plain HTTP.
+	app.UseHttpsRedirection();
+}
 
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHealthChecks("/health");
 
 app.Run();
