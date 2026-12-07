@@ -46,6 +46,28 @@ itinerary.API ──────────► itinerary.Application ──► 
 - **One HTTP wrapper** (`lib/apiClient.ts`) is the single place to add auth headers or logging.
 - **Dev proxy instead of CORS.** The browser sees one origin in development.
 
+## Design system
+
+Visual direction inspired by the Stippl itinerary planner: deep teal text, mint accent, pill buttons, large rounded cards and a floating top bar.
+
+| Piece | Where |
+| --- | --- |
+| Color roles, type, radius, shadows | `src/styles/global.css` |
+| Shared components (Button, Card, Field, Dialog, Tabs, ...) | `src/components/ui/` |
+| Navigation and page container | `src/components/layout/` |
+
+Rules for new screens:
+
+- Wrap the screen in `Page` and start with `PageHeader`.
+- Use color roles (`bg-surface`, `text-muted`, `bg-primary`), not hex values. Dark mode then works by itself. Generated cover artwork and the map route line are the exceptions.
+- Spacing uses Tailwind's 4px scale. Radius is `rounded-control`, `rounded-card` or `rounded-panel`.
+- Headings use Poppins and body text uses Rubik, both bundled with the app.
+- `accent` (bright green) is decorative. Use `primary` for text and buttons, which has enough contrast.
+
+Itinerary, budget, packing and the assistant are UI previews. Their data lives in memory (`lib/memoryStore.ts`) and resets on reload. To connect a real chatbot, replace `assistantClient` in `features/assistant/client.ts`.
+
+The map uses public OpenStreetMap tiles, which suit development only. Choose a tile provider before a public launch.
+
 ## Adding a feature (for example, activities)
 
 1. `itinerary.Domain/Activities/`: entity and rules.

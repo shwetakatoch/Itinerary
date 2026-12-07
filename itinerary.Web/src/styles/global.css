@@ -1,46 +1,147 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* ---------- Color roles. Components use these, never raw hex. ---------- */
 :root {
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
-  color-scheme: light dark;
+  color-scheme: light;
+  --page: #f9fcfd;
+  --surface: #ffffff;
+  --tint: #edf9f4;
+  --ink: #0f3e4a;
+  --muted: #4d6b73;
+  --line: #dde9ea;
+  --control: #7f9ca2;
+  --primary: #0b7f5d;
+  --primary-hover: #096a4d;
+  --on-primary: #ffffff;
+  --accent: #13c892;
+  --rose: #fbedf1;
+  --danger: #b4233f;
+  --footer: #0f3e4a;
+  --scene: #0f3e4a;
+  --footer-ink: #eef9f6;
+  --footer-muted: #a9c9ce;
 }
 
-body {
-  margin: 0;
+[data-theme='dark'] {
+  color-scheme: dark;
+  --page: #071b21;
+  --surface: #0e2a32;
+  --tint: #113a38;
+  --ink: #e8f5f2;
+  --muted: #a3c0c4;
+  --line: #1f444c;
+  --control: #5f858d;
+  --primary: #2fd3a0;
+  --primary-hover: #55e0b5;
+  --on-primary: #05271c;
+  --accent: #2fd3a0;
+  --rose: #3a2230;
+  --danger: #ff8fa3;
+  --footer: #04141a;
+  --scene: #3d7079;
+  --footer-ink: #e8f5f2;
+  --footer-muted: #93b4b9;
 }
 
-.app-header {
-  padding: 1rem;
-  border-bottom: 1px solid #8884;
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-tint: var(--tint);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-control: var(--control);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-accent: var(--accent);
+  --color-rose: var(--rose);
+  --color-danger: var(--danger);
+  --color-footer: var(--footer);
+  --color-scene: var(--scene);
+  --color-footer-ink: var(--footer-ink);
+  --color-footer-muted: var(--footer-muted);
 }
 
-.app-main {
-  max-width: 40rem;
-  margin: 0 auto;
-  padding: 1rem;
+/* ---------- Type, radius and elevation. Spacing uses Tailwind's 4px scale. ---------- */
+@theme {
+  --font-sans: 'Rubik Variable', system-ui, sans-serif;
+  --font-display: 'Poppins', system-ui, sans-serif;
+
+  --text-display: clamp(2.25rem, 1.4rem + 3.4vw, 3.5rem);
+  --text-display--line-height: 1.12;
+  --text-display--letter-spacing: -0.022em;
+  --text-title: clamp(1.625rem, 1.3rem + 1.3vw, 2.25rem);
+  --text-title--line-height: 1.2;
+  --text-title--letter-spacing: -0.015em;
+
+  --radius-control: 0.875rem;
+  --radius-card: 1.25rem;
+  --radius-panel: 2rem;
+
+  --shadow-card: 0 1px 2px rgb(15 62 74 / 0.04), 0 8px 24px rgb(15 62 74 / 0.06);
+  --shadow-float: 0 12px 40px rgb(15 62 74 / 0.14);
+
+  --animate-float: float 6s ease-in-out infinite;
+
+  @keyframes float {
+    50% {
+      translate: 0 -0.625rem;
+    }
+  }
 }
 
-.trip-form {
+@layer base {
+  body {
+    @apply bg-page text-ink font-sans antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display font-semibold;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled),
+  [role='button'] {
+    cursor: pointer;
+  }
+}
+
+/* ---------- Map ---------- */
+.leaflet-container {
+  height: 100%;
+  width: 100%;
+  background: var(--tint);
+  font-family: var(--font-sans);
+}
+
+[data-theme='dark'] .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9) saturate(0.6);
+}
+
+.map-pin {
   display: grid;
-  gap: 0.75rem;
+  place-items: center;
+  border-radius: 9999px;
+  border: 2px solid var(--surface);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-float);
 }
 
-.trip-form label {
-  display: grid;
-}
-
-.trip-list {
-  padding: 0;
-  list-style: none;
-}
-
-.trip-list li {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.5rem 0;
-  border-bottom: 1px solid #8884;
-}
-
-.error {
-  color: #d33;
+@media (prefers-reduced-motion: reduce) {
+  .animate-float {
+    animation: none;
+  }
 }

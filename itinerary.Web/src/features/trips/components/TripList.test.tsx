@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import { TripList } from './TripList'
 
@@ -8,7 +9,9 @@ function renderWithClient() {
 
   render(
     <QueryClientProvider client={client}>
-      <TripList />
+      <MemoryRouter>
+        <TripList />
+      </MemoryRouter>
     </QueryClientProvider>,
   )
 }
@@ -17,8 +20,8 @@ describe('TripList', () => {
   it('shows trips returned by the API', async () => {
     const trip = {
       id: '1',
-      title: 'Spring break',
-      destination: 'Kyoto',
+      title: 'Monsoon break',
+      destination: 'Munnar',
       startDate: '2027-04-02',
       endDate: '2027-04-09',
     }
@@ -26,7 +29,8 @@ describe('TripList', () => {
 
     renderWithClient()
 
-    expect(await screen.findByText('Spring break')).toBeInTheDocument()
+    expect(await screen.findByText('Monsoon break')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Monsoon break' })).toHaveAttribute('href', '/trips/1')
   })
 
   it('shows the problem title when the request fails', async () => {

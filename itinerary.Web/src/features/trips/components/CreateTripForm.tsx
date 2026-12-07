@@ -1,8 +1,10 @@
 import type { SyntheticEvent } from 'react'
+import { Button } from '@/components/ui/Button'
 import { ErrorMessage } from '@/components/ui/ErrorMessage'
+import { Field, Input } from '@/components/ui/Field'
 import { useCreateTrip } from '../hooks/useTrips'
 
-export function CreateTripForm() {
+export function CreateTripForm({ onCreated }: { onCreated?: () => void }) {
   const createTrip = useCreateTrip()
 
   function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
@@ -17,32 +19,35 @@ export function CreateTripForm() {
         startDate: String(data.get('startDate')),
         endDate: String(data.get('endDate')),
       },
-      { onSuccess: () => form.reset() },
+      {
+        onSuccess: () => {
+          form.reset()
+          onCreated?.()
+        },
+      },
     )
   }
 
   return (
-    <form className="trip-form" onSubmit={handleSubmit}>
-      <label>
-        Title
-        <input name="title" required maxLength={100} />
-      </label>
-      <label>
-        Destination
-        <input name="destination" required maxLength={100} />
-      </label>
-      <label>
-        Start date
-        <input name="startDate" type="date" required />
-      </label>
-      <label>
-        End date
-        <input name="endDate" type="date" required />
-      </label>
-      <button type="submit" disabled={createTrip.isPending}>
-        Add trip
-      </button>
+    <form className="grid gap-4" onSubmit={handleSubmit}>
+      <Field label="Trip name">
+        <Input name="title" required maxLength={100} placeholder="Monsoon in Munnar" />
+      </Field>
+      <Field label="Destination">
+        <Input name="destination" required maxLength={100} placeholder="Udaipur, Rajasthan" />
+      </Field>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Start date">
+          <Input name="startDate" type="date" required />
+        </Field>
+        <Field label="End date">
+          <Input name="endDate" type="date" required />
+        </Field>
+      </div>
       {createTrip.error && <ErrorMessage error={createTrip.error} />}
+      <Button type="submit" size="lg" disabled={createTrip.isPending}>
+        {createTrip.isPending ? 'Creating…' : 'Create trip'}
+      </Button>
     </form>
   )
 }

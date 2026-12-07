@@ -11,8 +11,8 @@ POST {{host}}/api/trips
 Content-Type: application/json
 
 {
-  "title": "Spring break",
-  "destination": "Kyoto",
+  "title": "Winter in Jaipur",
+  "destination": "Jaipur",
   "startDate": "2027-04-02",
   "endDate": "2027-04-09"
 }
