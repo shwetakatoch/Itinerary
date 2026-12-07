@@ -1,38 +1,55 @@
+import { env } from '@/config/env'
+import { ApiError } from '@/lib/apiClient'
+import { readEvents } from './readEvents'
+
 export interface ChatMessage {
   id: string
   role: 'user' | 'assistant'
   text: string
+  /** An error notice. It is shown in the chat but never sent to the model. */
+  failed?: boolean
 }
 
-/** The seam for a real chatbot: implement this and export it as assistantClient. */
 export interface AssistantClient {
-  reply(history: ChatMessage[]): Promise<string>
+  /** Calls onText for each piece of the reply as it arrives. Throws if the reply fails. */
+  reply(history: ChatMessage[], onText: (piece: string) => void): Promise<void>
 }
 
-const canned: [RegExp, string][] = [
-  [
-    /pack|bring|wear/i,
-    'Carry a photo ID such as Aadhaar, comfortable walking shoes, sunscreen and a power bank. Add woollens for the hills or a rain jacket for the monsoon.',
-  ],
-  [
-    /budget|cost|money|spend/i,
-    'For a 4-day Jaipur trip for one, around ₹25,000 to ₹40,000 is a comfortable starting point. Split it into stay, transport, food and activities, and keep about 10% spare.',
-  ],
-  [
-    /day|plan|itinerary|trip/i,
-    'Try Amber Fort in the morning, a long thali lunch, then Hawa Mahal and Johari Bazaar in the afternoon.',
-  ],
-]
+// These match the limits the API enforces (ChatRequestValidator).
+const MAX_MESSAGES = 20
+export const MAX_QUESTION_LENGTH = 2000
+const MAX_ANSWER_LENGTH = 8000
 
-/** Stand-in with fixed answers. Nothing is sent anywhere. */
+const toRequest = (history: ChatMessage[]) => ({
+  messages: history
+    .filter((message) => !message.failed)
+    .slice(-MAX_MESSAGES)
+    .map(({ role, text }) => ({
+      role,
+      text: text.slice(0, role === 'user' ? MAX_QUESTION_LENGTH : MAX_ANSWER_LENGTH),
+    })),
+})
+
+/** Talks to our own API. The AI key stays on the server. */
 export const assistantClient: AssistantClient = {
-  async reply(history) {
-    const question = history.at(-1)?.text ?? ''
-    await new Promise((resolve) => setTimeout(resolve, 500))
+  async reply(history, onText) {
+    const response = await fetch(`${env.apiBaseUrl}/assistant/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(toRequest(history)),
+    })
 
-    return (
-      canned.find(([pattern]) => pattern.test(question))?.[1] ??
-      'I am a demo assistant for now. Try asking about your itinerary, budget or packing.'
-    )
+    if (!response.ok || !response.body) {
+      const problem = await response.json().catch(() => ({
+        title: 'Could not reach the assistant. Check that the API is running.',
+      }))
+      throw new ApiError(response.status, problem)
+    }
+
+    for await (const { event, data } of readEvents(response.body)) {
+      const { text } = JSON.parse(data) as { text: string }
+      if (event === 'error') throw new ApiError(503, { title: text })
+      onText(text)
+    }
   },
 }

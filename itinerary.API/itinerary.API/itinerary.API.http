@@ -17,5 +17,15 @@ Content-Type: application/json
   "endDate": "2027-04-09"
 }
 
+### Ask the assistant (needs your API key, see "dotnet user-secrets")
+POST {{host}}/api/assistant/chat
+Content-Type: application/json
+
+{
+  "messages": [
+    { "role": "user", "text": "Suggest three things to do in Jaipur and one local dish." }
+  ]
+}
+
 ### OpenAPI document
 GET {{host}}/openapi/v1.json
